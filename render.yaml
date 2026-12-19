@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: ds2api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DS_EMAIL
+        sync: false
+      - key: DS_PASSWORD
+        sync: false
+      - key: DS_DEVICE_ID
+        sync: false
+      - key: API_KEYS
+        sync: false
+      - key: RUST_LOG
+        value: info
