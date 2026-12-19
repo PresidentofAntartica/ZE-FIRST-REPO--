@@ -30,14 +30,33 @@ mkdir -p /app/config /app/data
         IFS="$OLD_IFS"
     fi
 
-    if [ -n "${DS_EMAIL:-}" ] && [ -n "${DS_PASSWORD:-}" ]; then
-        echo '[[ds_core.accounts]]'
-        echo "email = \"${DS_EMAIL}\""
-        echo "mobile = \"${DS_MOBILE:-}\""
-        echo "area_code = \"${DS_AREA_CODE:-}\""
-        echo "password = \"${DS_PASSWORD}\""
-        echo "device_id = \"${DS_DEVICE_ID:-}\""
-    fi
+    # Account 1: DS_EMAIL / DS_PASSWORD / DS_DEVICE_ID
+    # Extra accounts: DS_EMAIL_2 / DS_PASSWORD_2 / DS_DEVICE_ID_2, _3, _4, ...
+    # The loop stops at the first missing numbered account (no gaps).
+    n=1
+    while [ "$n" -le 50 ]; do
+        if [ "$n" -eq 1 ]; then
+            e="${DS_EMAIL:-}"; p="${DS_PASSWORD:-}"; d="${DS_DEVICE_ID:-}"
+            m="${DS_MOBILE:-}"; a="${DS_AREA_CODE:-}"
+        else
+            e="$(eval echo "\${DS_EMAIL_${n}:-}")"
+            p="$(eval echo "\${DS_PASSWORD_${n}:-}")"
+            d="$(eval echo "\${DS_DEVICE_ID_${n}:-}")"
+            m="$(eval echo "\${DS_MOBILE_${n}:-}")"
+            a="$(eval echo "\${DS_AREA_CODE_${n}:-}")"
+        fi
+        if [ -n "$e" ] && [ -n "$p" ]; then
+            echo '[[ds_core.accounts]]'
+            echo "email = \"${e}\""
+            echo "mobile = \"${m}\""
+            echo "area_code = \"${a}\""
+            echo "password = \"${p}\""
+            echo "device_id = \"${d}\""
+        elif [ "$n" -gt 1 ]; then
+            break
+        fi
+        n=$((n + 1))
+    done
 } > "$CONFIG"
 chmod 600 "$CONFIG"
 

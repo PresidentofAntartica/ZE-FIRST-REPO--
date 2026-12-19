@@ -13,6 +13,7 @@ on every container start.
 | `DS_PASSWORD` | yes | DeepSeek account password |
 | `DS_DEVICE_ID` | yes | Device fingerprint captured from a real browser (see below). Login is rejected without it. |
 | `API_KEYS` | no | Comma-separated API keys to pre-seed, e.g. `sk-mykey1,sk-mykey2` |
+| `DS_EMAIL_2`, `DS_PASSWORD_2`, `DS_DEVICE_ID_2` | no | Second pool account; add `_3`, `_4`, … for more (no gaps — numbering stops at the first missing one). Each account **must** have its own `device_id` from a separate browser profile. |
 | `CORS_ORIGINS` | no | Comma-separated allowed origins for browser clients |
 | `RUST_LOG` | no | `info` default |
 
