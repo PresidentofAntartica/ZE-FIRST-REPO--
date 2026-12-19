@@ -46,6 +46,7 @@ mkdir -p /app/config /app/data
             a="$(eval echo "\${DS_AREA_CODE_${n}:-}")"
         fi
         if [ -n "$e" ] && [ -n "$p" ]; then
+            [ "$n" -eq 1 ] && echo '[ds_core]'
             echo '[[ds_core.accounts]]'
             echo "email = \"${e}\""
             echo "mobile = \"${m}\""
@@ -57,6 +58,15 @@ mkdir -p /app/config /app/data
         fi
         n=$((n + 1))
     done
+
+    # Optional fuzzy tool-call tag aliases (comma-separated), e.g.
+    # TOOL_CALL_EXTRA_STARTS="<|tool_calls_begin|>,<tool_calls_begin>"
+    if [ -n "${TOOL_CALL_EXTRA_STARTS:-}" ]; then
+        echo 'tool_call.extra_starts = ['"$(echo "$TOOL_CALL_EXTRA_STARTS" | sed 's/,/\", \"/g; s/^/"/; s/$/"/')"']'
+    fi
+    if [ -n "${TOOL_CALL_EXTRA_ENDS:-}" ]; then
+        echo 'tool_call.extra_ends = ['"$(echo "$TOOL_CALL_EXTRA_ENDS" | sed 's/,/\", \"/g; s/^/"/; s/$/"/')"']'
+    fi
 } > "$CONFIG"
 chmod 600 "$CONFIG"
 
